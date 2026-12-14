@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Эко-квест</title>
+  <style>
+    :root { --ink:#16313a; --muted:#6d858a; --bg:#f4fbf7; --card:#fff; --mint:#dff7e9; --teal:#0f766e; --green:#21a366; --yellow:#f6c453; --red:#d85c5c; --line:#dcebe5; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 20% 0%, #d7f6e8 0 22%, transparent 42%), var(--bg); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font:inherit; }
+    .app { width:min(100%, 560px); margin:0 auto; padding:24px 18px 34px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.02em; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; background:var(--teal); color:white; font-size:23px; box-shadow:0 8px 18px #0f766e29; }
+    .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:9px 12px; font-size:13px; font-weight:800; white-space:nowrap; }
+    .screen { display:none; animation:rise .35s ease both; }
+    .screen.active { display:block; }
+    @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    .hero { padding:24px 2px 18px; }
+    .eyebrow { color:var(--teal); text-transform:uppercase; font-size:12px; letter-spacing:.13em; font-weight:900; }
+    h1 { font-size:clamp(34px, 10vw, 52px); line-height:.98; letter-spacing:-.07em; margin:9px 0 16px; max-width:440px; }
+    h2 { font-size:clamp(24px, 7vw, 34px); line-height:1.04; letter-spacing:-.05em; margin:14px 0 20px; }
+    p { line-height:1.55; margin:0; }
+    .lead { color:var(--muted); font-size:16px; max-width:470px; }
+    .feature-row { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:24px 0 26px; }
+    .feature { background:#ffffff9c; border:1px solid var(--line); border-radius:18px; padding:13px 10px; min-height:88px; }
+    .feature b { display:block; font-size:19px; margin-bottom:4px; }
+    .feature span { color:var(--muted); font-size:12px; line-height:1.25; display:block; }
+    .btn { border:0; border-radius:16px; min-height:52px; padding:13px 18px; cursor:pointer; font-weight:900; transition:transform .15s, box-shadow .15s, background .15s; }
+    .btn:active { transform:scale(.98); }
+    .btn-primary { width:100%; color:white; background:var(--teal); box-shadow:0 10px 20px #0f766e2b; }
+    .btn-primary:hover { background:#0b665f; }
+    .btn-ghost { background:transparent; color:var(--teal); border:1px solid var(--line); }
+    .game-head { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+    .progress { height:9px; flex:1; background:#d8e9e2; border-radius:99px; overflow:hidden; }
+    .progress i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--green), var(--teal)); border-radius:inherit; transition:width .35s ease; }
+    .q-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:800; margin:12px 0 14px; }
+    .question-card { background:var(--card); border:1px solid var(--line); border-radius:25px; padding:22px 18px 18px; box-shadow:0 16px 35px #0b62590e; }
+    .question { font-size:23px; line-height:1.16; letter-spacing:-.035em; margin:0 0 18px; }
+    .answers { display:grid; gap:10px; }
+    .answer { width:100%; text-align:left; background:#fbfefd; border:1px solid var(--line); border-radius:15px; padding:15px 14px; color:var(--ink); cursor:pointer; min-height:52px; display:flex; gap:10px; align-items:center; transition:.18s; }
+    .answer:hover { border-color:#84cbb0; transform:translateY(-1px); }
+    .answer:disabled { cursor:default; }
+    .answer .letter { flex:0 0 28px; height:28px; display:grid; place-items:center; border-radius:9px; background:var(--mint); color:var(--teal); font-weight:900; font-size:13px; }
+    .answer.correct { border-color:#4bc987; background:#e9fbf0; }
+    .answer.correct .letter { background:#35b779; color:white; }
+    .answer.wrong { border-color:#e48a8a; background:#fff0f0; }
+    .answer.wrong .letter { background:var(--red); color:white; }
+    .feedback { min-height:54px; margin-top:14px; padding:12px 13px; border-radius:14px; background:#f6faf8; color:var(--muted); font-size:13px; line-height:1.4; }
+    .feedback strong { color:var(--ink); }
+    .next { margin-top:12px; display:none; }
+    .next.visible { display:block; }
+    .mini-stats { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:13px; color:var(--muted); font-weight:800; }
+    .hearts { letter-spacing:2px; color:var(--red); }
+    .result { text-align:center; }
+    .result-badge { width:112px; height:112px; margin:8px auto 16px; display:grid; place-items:center; border-radius:34px; background:linear-gradient(135deg,#d9f9e7,#a2e8c1); font-size:58px; box-shadow:0 16px 26px #15935c20; }
+    .score { font-size:64px; line-height:1; font-weight:900; letter-spacing:-.08em; color:var(--teal); margin:12px 0 4px; }
+    .rank { font-size:20px; font-weight:900; margin-bottom:8px; }
+    .result-note { color:var(--muted); max-width:420px; margin:0 auto; }
+    .result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:24px 0; }
+    .result-stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 8px; }
+    .result-stat b { display:block; font-size:21px; }
+    .result-stat span { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .rewards { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:18px; }
+    .rewards h3 { margin:0 0 11px; font-size:15px; }
+    .reward { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:13px; }
+    .reward:first-of-type { border-top:0; }
+    .reward-icon { font-size:20px; }
+    .reward small { color:var(--muted); display:block; margin-top:2px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:380px) { .app { padding:18px 14px 28px; } .feature-row { gap:6px; } .feature { padding:11px 8px; } .question { font-size:21px; } }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">🌱</div><span>ЭКО-КВЕСТ</span></div>
+      <div class="pill" id="xpPill">⚡ 0 XP</div>
+    </header>
+
+    <section class="screen active" id="startScreen" aria-labelledby="startTitle">
+      <div class="hero">
+        <div class="eyebrow">Миссия: спасти экосистему</div>
+        <h1 id="startTitle">Проверь свою экологическую суперсилу</h1>
+        <p class="lead">15 вопросов о факторах среды, экосистемах, биосфере и влиянии человека. Собери серию правильных ответов и открой свой эко-ранг.</p>
+        <div class="feature-row" aria-label="Правила игры">
+          <div class="feature"><b>15</b><span>вопросов</span></div>
+          <div class="feature"><b>3 ❤️</b><span>ошибки в запасе</span></div>
+          <div class="feature"><b>×2</b><span>бонус за серию</span></div>
+        </div>
+        <button class="btn btn-primary" id="startBtn">Начать эко-миссию →</button>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen" aria-labelledby="questionText">
+      <div class="game-head"><div class="progress" aria-label="Прогресс квиза"><i id="progressBar"></i></div><span class="pill" id="counter">1/15</span></div>
+      <div class="q-meta"><span id="category">Экология</span><span id="streak">Серия: 0 🔥</span></div>
+      <div class="question-card">
+        <h2 class="question" id="questionText"></h2>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <button class="btn btn-primary next" id="nextBtn">Следующий вопрос →</button>
+      </div>
+      <div class="mini-stats"><span class="hearts" id="hearts" aria-label="Оставшиеся жизни">❤️❤️❤️</span><span id="scoreLive">0 очков</span></div>
+    </section>
+
+    <section class="screen result" id="resultScreen" aria-labelledby="resultTitle" aria-live="polite">
+      <div class="result-badge" id="resultBadge">🌿</div>
+      <div class="eyebrow">Миссия завершена</div>
+      <h2 id="resultTitle">Твой эко-результат</h2>
+      <div class="score"><span id="finalScore">0</span><small>/ 150</small></div>
+      <div class="rank" id="rank">Новичок природы</div>
+      <p class="result-note" id="resultNote"></p>
+      <div class="result-grid"><div class="result-stat"><b id="correctCount">0</b><span>верных ответов</span></div><div class="result-stat"><b id="bestStreak">0</b><span>лучшая серия</span></div><div class="result-stat"><b id="accuracy">0%</b><span>точность</span></div></div>
+      <div class="rewards"><h3>Твои достижения</h3><div class="reward"><span class="reward-icon" id="badgeOne">🔒</span><div><b>Зелёный старт</b><small>Ответить правильно хотя бы на один вопрос</small></div></div><div class="reward"><span class="reward-icon" id="badgeTwo">🔒</span><div><b>Цепная реакция</b><small>Собрать серию из 3 правильных ответов</small></div></div><div class="reward"><span class="reward-icon" id="badgeThree">🔒</span><div><b>Хранитель биосферы</b><small>Набрать 120 очков или больше</small></div></div></div>
+      <button class="btn btn-primary" id="restartBtn">Сыграть ещё раз ↻</button>
+    </section>
+  </main>
+  <script>
+    const questions = [
+      {c:'Факторы среды', q:'Что называют экологическим фактором?', a:['Любой организм в экосистеме','Элемент среды, воздействующий на организм','Только вредное вещество','Только погодное явление'], correct:1, e:'Экологический фактор — это любой элемент среды, который прямо или косвенно влияет на организм.'},
+      {c:'Факторы среды', q:'К какой группе относится температура?', a:['Абиотической','Биотической','Антропогенной','Техногенной'], correct:0, e:'Температура относится к абиотическим факторам — компонентам неживой природы.'},
+      {c:'Факторы среды', q:'Что является примером антропогенного фактора?', a:['Смена времён года','Хищничество волка','Вырубка леса','Солёность океана'], correct:2, e:'Антропогенные факторы связаны с деятельностью человека: строительством, транспортом, промышленностью и т.д.'},
+      {c:'Законы экологии', q:'Что утверждает закон минимума Либиха?', a:['Все виды размножаются одинаково','Жизнь ограничивает самый дефицитный фактор','Хищники всегда полезны','В экосистеме нет ограничений'], correct:1, e:'Развитие организма ограничивает тот фактор, которого не хватает сильнее всего.'},
+      {c:'Взаимодействия', q:'Какая формула обозначает хищничество?', a:['0/0','+/0','+/−','+/+'], correct:2, e:'Хищник получает пользу, а жертва испытывает отрицательное воздействие: +/−.'},
+      {c:'Экосистемы', q:'Из чего складывается экосистема?', a:['Только из животных','Из биоценоза и биотопа','Только из растений','Из атмосферы и океана'], correct:1, e:'Экосистема = биоценоз, то есть сообщество организмов, + биотоп — место их обитания.'},
+      {c:'Экосистемы', q:'Кто в экосистеме является продуцентом?', a:['Гриб','Волк','Зелёное растение','Бактерия-разрушитель'], correct:2, e:'Продуценты создают органические вещества из неорганических, главным образом с помощью фотосинтеза.'},
+      {c:'Экосистемы', q:'Какова роль редуцентов?', a:['Охранять территорию','Разлагать органические остатки','Питать хищников','Конкурировать с растениями'], correct:1, e:'Бактерии и грибы-редуценты возвращают минеральные вещества в почву и воду.'},
+      {c:'Связи', q:'Как называются связи, связанные с питанием организмов?', a:['Топические','Форические','Фабрические','Трофические'], correct:3, e:'Трофические связи возникают, когда один организм питается другим или его остатками.'},
+      {c:'Популяции', q:'Что показывает плотность популяции?', a:['Возраст самой старой особи','Количество особей на единицу площади или объёма','Число видов на планете','Скорость движения животных'], correct:1, e:'Плотность — это численность особей или биомасса на единицу пространства.'},
+      {c:'Биосфера', q:'Что такое биосфера?', a:['Только земная кора','Оболочка Земли, населенная живыми организмами','Любой городской парк','Группа особей одного вида'], correct:1, e:'Биосфера включает части атмосферы, гидросферы и литосферы, где существует жизнь.'},
+      {c:'Загрязнение', q:'Что называют экотоксикантами?', a:['Полезные минералы','Вредные вещества, отравляющие организмы','Редкие виды растений','Природные источники воды'], correct:1, e:'Экотоксиканты — химические загрязнители, опасные для живых организмов и среды.'},
+      {c:'Человек и природа', q:'Какой компонент выхлопных газов мешает крови переносить кислород?', a:['Угарный газ','Кислород','Водяной пар','Азот'], correct:0, e:'Угарный газ, или CO, связывается с гемоглобином и мешает переносу кислорода.'},
+      {c:'Глобальные проблемы', q:'Что относится к глобальным экологическим проблемам?', a:['Только шум в одной квартире','Парниковый эффект и изменение климата','Цветение одного комнатного растения','Смена дня и ночи'], correct:1, e:'Парниковый эффект, изменение климата, загрязнение вод и исчезновение видов затрагивают всю планету.'},
+      {c:'Охрана природы', q:'Какой шаг помогает уменьшить нагрузку на экосистемы?', a:['Увеличение одноразового потребления','Раздельный сбор и переработка отходов','Вырубка лесов','Слив отходов в водоёмы'], correct:1, e:'Раздельный сбор, переработка, экономия ресурсов и охрана местообитаний снижают антропогенное воздействие.'}
+    ];
+    let state;
+    const $ = id => document.getElementById(id);
+    function reset(){ state={i:0,score:0,correct:0,lives:3,streak:0,best:0,answered:false}; $('xpPill').textContent='⚡ 0 XP'; show('gameScreen'); render(); }
+    function show(id){ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active')); $(id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+    function render(){ const x=questions[state.i]; $('counter').textContent=`${state.i+1}/${questions.length}`; $('progressBar').style.width=`${(state.i/questions.length)*100}%`; $('category').textContent=x.c; $('streak').textContent=`Серия: ${state.streak} 🔥`; $('questionText').textContent=x.q; $('feedback').textContent='Выбери вариант ответа'; $('nextBtn').classList.remove('visible'); $('scoreLive').textContent=`${state.score} очков`; $('hearts').textContent='❤️'.repeat(state.lives)+'🖤'.repeat(3-state.lives); $('answers').innerHTML=''; state.answered=false; x.a.forEach((text,i)=>{ const b=document.createElement('button'); b.className='answer'; b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${text}</span>`; b.onclick=()=>answer(i,b); $('answers').appendChild(b); }); }
+    function answer(choice, chosen){ if(state.answered)return; state.answered=true; const x=questions[state.i]; const ok=choice===x.correct; document.querySelectorAll('.answer').forEach((b,i)=>{b.disabled=true; if(i===x.correct)b.classList.add('correct');}); if(!ok){ chosen.classList.add('wrong'); state.lives=Math.max(0,state.lives-1); state.streak=0; $('feedback').innerHTML=`<strong>Почти!</strong> ${x.e}`; } else { state.correct++; state.streak++; state.best=Math.max(state.best,state.streak); const gain=10+(state.streak>=3?10:0); state.score+=gain; $('feedback').innerHTML=`<strong>Верно! +${gain} XP</strong> ${x.e}`; } $('xpPill').textContent=`⚡ ${state.score} XP`; $('scoreLive').textContent=`${state.score} очков`; $('streak').textContent=`Серия: ${state.streak} 🔥`; $('hearts').textContent='❤️'.repeat(state.lives)+'🖤'.repeat(3-state.lives); $('nextBtn').textContent=state.i===questions.length-1?'Показать результат →':'Следующий вопрос →'; $('nextBtn').classList.add('visible'); }
+    function finish(){ const pct=Math.round(state.correct/questions.length*100); let rank='Новичок природы',emoji='🌱',note='Начало положено! Повтори квест и попробуй собрать серию правильных ответов.'; if(state.score>=120){rank='Хранитель биосферы';emoji='🌍';note='Отличный результат: ты видишь связи между организмами, средой и деятельностью человека.';} else if(state.score>=80){rank='Эко-исследователь';emoji='🔎';note='Ты уверенно ориентируешься в экологических факторах и умеешь замечать последствия человеческого воздействия.';} else if(state.score>=50){rank='Зелёный следопыт';emoji='🌿';note='Хорошая база! Ещё немного практики — и экологические термины станут настоящими инструментами.';} $('resultBadge').textContent=emoji; $('finalScore').textContent=state.score; $('rank').textContent=rank; $('resultNote').textContent=note; $('correctCount').textContent=state.correct; $('bestStreak').textContent=state.best; $('accuracy').textContent=`${pct}%`; $('badgeOne').textContent=state.correct>0?'🏅':'🔒'; $('badgeTwo').textContent=state.best>=3?'🔥':'🔒'; $('badgeThree').textContent=state.score>=120?'🌍':'🔒'; $('xpPill').textContent=`⚡ ${state.score} XP`; show('resultScreen'); }
+    $('startBtn').onclick=reset; $('restartBtn').onclick=reset; $('nextBtn').onclick=()=>{ if(state.i===questions.length-1) finish(); else {state.i++; render();} };
+  </script>
+</body>
+</html>
